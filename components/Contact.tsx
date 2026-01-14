@@ -33,7 +33,7 @@ export const Contact: React.FC = () => {
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        if(!formData.name || !formData.phone || !formData.message) {
+        if (!formData.name || !formData.phone || !formData.message) {
             setFormStatus('error');
             return;
         }
@@ -45,7 +45,7 @@ export const Contact: React.FC = () => {
 
         const whatsappUrl = `https://wa.me/${BUSINESS_PHONE.replace('+', '')}?text=${encodeURIComponent(whatsappMessage)}`;
         window.open(whatsappUrl, '_blank');
-        
+
         setFormStatus('success');
         setFormData({ name: '', phone: '', message: '' });
     };
@@ -68,7 +68,7 @@ export const Contact: React.FC = () => {
                                     <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                                         <User className="h-5 w-5 text-gray-400" />
                                     </div>
-                                    <input type="text" name="name" id="name" value={formData.name} onChange={handleInputChange} className="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md" placeholder="Your Name" required/>
+                                    <input type="text" name="name" id="name" value={formData.name} onChange={handleInputChange} className="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md" placeholder="Your Name" required />
                                 </div>
                             </div>
                             <div>
@@ -77,27 +77,27 @@ export const Contact: React.FC = () => {
                                     <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                                         <Phone className="h-5 w-5 text-gray-400" />
                                     </div>
-                                    <input type="tel" name="phone" id="phone" value={formData.phone} onChange={handleInputChange} className="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md" placeholder="Your Phone Number" required/>
+                                    <input type="tel" name="phone" id="phone" value={formData.phone} onChange={handleInputChange} className="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md" placeholder="Your Phone Number" required />
                                 </div>
                             </div>
                             <div>
                                 <label htmlFor="message" className="sr-only">Message</label>
                                 <div className="relative">
-                                     <div className="absolute top-3 left-0 pl-3 flex items-center pointer-events-none">
+                                    <div className="absolute top-3 left-0 pl-3 flex items-center pointer-events-none">
                                         <MessageSquare className="h-5 w-5 text-gray-400" />
                                     </div>
                                     <textarea name="message" id="message" rows={5} value={formData.message} onChange={handleInputChange} className="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md" placeholder="Your Message or Inquiry..." required></textarea>
                                 </div>
                             </div>
-                             <div>
+                            <div>
                                 <button type="button" onClick={handleGetLocation} disabled={isLocating} className="w-full flex items-center justify-center text-sm font-medium text-brand-green hover:text-dark-green disabled:opacity-50">
-                                    <LocateFixed size={16} className="mr-2"/>
+                                    <LocateFixed size={16} className="mr-2" />
                                     {isLocating ? 'Fetching Location...' : 'Add My Location to Message'}
                                 </button>
                             </div>
                             <div>
                                 <button type="submit" className="w-full flex items-center justify-center px-6 py-3 border border-transparent rounded-md shadow-sm text-base font-medium text-white bg-brand-green hover:bg-dark-green">
-                                    <Send className="mr-2 h-5 w-5"/> Send via WhatsApp
+                                    <Send className="mr-2 h-5 w-5" /> Send via WhatsApp
                                 </button>
                             </div>
                         </form>
@@ -105,7 +105,7 @@ export const Contact: React.FC = () => {
                         {formStatus === 'error' && <p className="text-red-600 mt-4 text-center">Please fill out all fields before sending.</p>}
                     </div>
                     <div className="flex flex-col justify-center">
-                        <img src="https://picsum.photos/seed/contact/600/800" alt="Dairy farm" className="rounded-lg shadow-md object-cover h-full"/>
+                        <img src="/products-poster.png" alt="Our Dairy Products" className="rounded-lg shadow-md object-cover h-full" />
                     </div>
                 </div>
             </div>

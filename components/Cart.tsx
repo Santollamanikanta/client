@@ -2,6 +2,7 @@
 import React from 'react';
 import type { CartItem } from '../types';
 import { X, Plus, Minus, Trash2, ShoppingBag } from 'lucide-react';
+import { PRODUCTS } from '../constants';
 
 interface CartProps {
   isOpen: boolean;
@@ -40,40 +41,43 @@ export const Cart: React.FC<CartProps> = ({
         <div className="flex-1 overflow-y-auto p-6">
           {cartItems.length === 0 ? (
             <div className="flex flex-col items-center justify-center h-full text-center text-gray-500">
-              <ShoppingBag size={48} className="mb-4"/>
+              <ShoppingBag size={48} className="mb-4" />
               <p className="text-lg">Your cart is empty.</p>
               <p>Add some fresh products to get started!</p>
             </div>
           ) : (
             <ul role="list" className="divide-y divide-gray-200">
-              {cartItems.map((item) => (
-                <li key={`${item.productId}-${item.variant.size}`} className="py-6 flex">
-                  <div className="flex-shrink-0 w-24 h-24 border border-gray-200 rounded-md overflow-hidden">
-                    <img src={`https://picsum.photos/seed/${item.name.toLowerCase()}/200/200`} alt={item.name} className="w-full h-full object-center object-cover"/>
-                  </div>
-                  <div className="ml-4 flex-1 flex flex-col">
-                    <div>
-                      <div className="flex justify-between text-base font-medium text-gray-900">
-                        <h3>{item.name} <span className="text-gray-500">({item.teluguName})</span></h3>
-                        <p className="ml-4">₹{item.variant.price * item.quantity}</p>
-                      </div>
-                      <p className="mt-1 text-sm text-gray-500">{item.variant.size}</p>
+              {cartItems.map((item) => {
+                const product = PRODUCTS.find(p => p.id === item.productId);
+                return (
+                  <li key={`${item.productId}-${item.variant.size}`} className="py-6 flex">
+                    <div className="flex-shrink-0 w-24 h-24 border border-gray-200 rounded-md overflow-hidden">
+                      <img src={product?.imageUrl || '/milk.png'} alt={item.name} className="w-full h-full object-center object-cover" />
                     </div>
-                    <div className="flex-1 flex items-end justify-between text-sm">
-                      <div className="flex items-center border border-gray-300 rounded-md">
-                        <button onClick={() => onUpdateQuantity(item.productId, item.variant.size, item.quantity - 1)} className="p-2 text-gray-500 hover:text-gray-800"><Minus size={16}/></button>
-                        <span className="px-3">{item.quantity}</span>
-                        <button onClick={() => onUpdateQuantity(item.productId, item.variant.size, item.quantity + 1)} className="p-2 text-gray-500 hover:text-gray-800"><Plus size={16}/></button>
+                    <div className="ml-4 flex-1 flex flex-col">
+                      <div>
+                        <div className="flex justify-between text-base font-medium text-gray-900">
+                          <h3>{item.name} <span className="text-gray-500">({item.teluguName})</span></h3>
+                          <p className="ml-4">₹{item.variant.price * item.quantity}</p>
+                        </div>
+                        <p className="mt-1 text-sm text-gray-500">{item.variant.size}</p>
                       </div>
-                      <div className="flex">
-                        <button type="button" onClick={() => onRemoveFromCart(item.productId, item.variant.size)} className="font-medium text-red-600 hover:text-red-800 flex items-center">
-                          <Trash2 size={16} className="mr-1"/> Remove
-                        </button>
+                      <div className="flex-1 flex items-end justify-between text-sm">
+                        <div className="flex items-center border border-gray-300 rounded-md">
+                          <button onClick={() => onUpdateQuantity(item.productId, item.variant.size, item.quantity - 1)} className="p-2 text-gray-500 hover:text-gray-800"><Minus size={16} /></button>
+                          <span className="px-3">{item.quantity}</span>
+                          <button onClick={() => onUpdateQuantity(item.productId, item.variant.size, item.quantity + 1)} className="p-2 text-gray-500 hover:text-gray-800"><Plus size={16} /></button>
+                        </div>
+                        <div className="flex">
+                          <button type="button" onClick={() => onRemoveFromCart(item.productId, item.variant.size)} className="font-medium text-red-600 hover:text-red-800 flex items-center">
+                            <Trash2 size={16} className="mr-1" /> Remove
+                          </button>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                </li>
-              ))}
+                  </li>
+                );
+              })}
             </ul>
           )}
         </div>
