@@ -49,16 +49,29 @@ Seamless WhatsApp integration for order placement
 
 ## 🛠️ Tech Stack
 
-**Frontend:**
-- React 18.3.1
-- TypeScript 5.6.2
-- Vite 6.0.3
-- Tailwind CSS (via CDN)
-- Lucide React (Icons)
+### Frontend (Client-Side)
+- **Framework:** React 18.3.1
+- **Language:** TypeScript 5.6.2
+- **Build Tool:** Vite 6.0.3
+- **Styling:** Tailwind CSS (CDN)
+- **Icons:** Lucide React
+- **State Management:** React Hooks (useState, useMemo, useCallback)
+- **Routing:** Single Page Application (SPA)
 
-**Deployment:**
-- Vercel (Free hosting)
-- GitHub (Version control)
+### Backend (Serverless)
+- **Order Processing:** WhatsApp Business API (via wa.me links)
+- **Payment:** UPI QR Code (No payment gateway needed)
+- **Hosting:** Vercel (Edge Network)
+- **Storage:** Browser LocalStorage (Cart persistence)
+
+### Architecture
+- **Type:** JAMstack (JavaScript, APIs, Markup)
+- **Deployment:** Static Site Generation (SSG)
+- **CDN:** Global Edge Network via Vercel
+- **API Integration:** WhatsApp Web API
+
+> **Note:** This is a serverless architecture - no traditional backend server required! Orders are processed via WhatsApp, making it simple, cost-effective, and reliable.
+
 
 ---
 
