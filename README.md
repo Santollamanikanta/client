@@ -9,9 +9,8 @@ A modern, responsive dairy e-commerce website built with React, TypeScript, and 
 
 ## 🌟 Live Demo
 
-🔗 **[View Live Website](#)** _(Add your Vercel URL here)_
+🔗 https://london-milk-point.vercel.app/
 
----
 
 ## 📸 Screenshots
 
@@ -111,7 +110,7 @@ npm run dev
 
 4. **Open in browser**
 ```
-http://localhost:5173
+https://london-milk-point.vercel.app/
 ```
 
 ### Build for Production
