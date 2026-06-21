@@ -1,7 +1,7 @@
 
 import React, { useState, useMemo } from 'react';
 import type { CartItem } from '../types';
-import { ChevronLeft, Wallet, LocateFixed } from 'lucide-react';
+import { ChevronLeft, Wallet, LocateFixed, Banknote } from 'lucide-react';
 import { BUSINESS_PHONE } from '../constants';
 
 interface CheckoutProps {
@@ -20,6 +20,7 @@ export const Checkout: React.FC<CheckoutProps> = ({ cart, total, onBack, clearCa
   const [errors, setErrors] = useState({ name: '', phone: '', address: '' });
   const [orderPlaced, setOrderPlaced] = useState(false);
   const [isLocating, setIsLocating] = useState(false);
+  const [paymentMethod, setPaymentMethod] = useState<'upi' | 'cod'>('upi');
 
   const validate = () => {
     const newErrors = { name: '', phone: '', address: '' };
@@ -70,8 +71,18 @@ export const Checkout: React.FC<CheckoutProps> = ({ cart, total, onBack, clearCa
   const handlePlaceOrder = () => {
     if (!validate()) return;
 
+    if (paymentMethod === 'cod') {
+      processOrder('Cash on Delivery');
+      return;
+    }
+
+    if (!(window as any).Razorpay) {
+      alert("Razorpay is not loaded correctly. Please try refreshing the page or use Cash on Delivery.");
+      return;
+    }
+
     const options = {
-      key: import.meta.env.VITE_RAZORPAY_KEY_ID,
+      key: import.meta.env.VITE_RAZORPAY_KEY_ID || 'rzp_live_T4FaRdp8KF1NH3',
       amount: total * 100,
       currency: "INR",
       name: "London Milk Point",
@@ -88,11 +99,16 @@ export const Checkout: React.FC<CheckoutProps> = ({ cart, total, onBack, clearCa
         color: "#228B22"
       }
     };
-    const rzp1 = new (window as any).Razorpay(options);
-    rzp1.on('payment.failed', function (response: any){
-        alert("Payment failed: " + response.error.description);
-    });
-    rzp1.open();
+    try {
+      const rzp1 = new (window as any).Razorpay(options);
+      rzp1.on('payment.failed', function (response: any){
+          alert("Payment failed: " + response.error.description);
+      });
+      rzp1.open();
+    } catch(e) {
+      console.error(e);
+      alert("Failed to initialize Razorpay. Please use Cash on Delivery.");
+    }
   };
 
   const processOrder = (paymentId: string) => {
@@ -109,7 +125,7 @@ export const Checkout: React.FC<CheckoutProps> = ({ cart, total, onBack, clearCa
       message += `- ${item.name} (${item.variant.size}): ${item.quantity} x ₹${item.variant.price} = ₹${item.quantity * item.variant.price}\n`;
     });
     message += `\n*Grand Total: ₹${total}*\n\n`;
-    message += `*Payment Status:* Success (Razorpay).\n`;
+    message += `*Payment Status:* ${paymentId === 'Cash on Delivery' ? 'Cash on Delivery (Unpaid)' : 'Success (Razorpay)'}.\n`;
 
     const phoneNumber = BUSINESS_PHONE.replace(/\D/g, ''); // Remove all non-digits
     const whatsappUrl = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`;
@@ -167,10 +183,27 @@ export const Checkout: React.FC<CheckoutProps> = ({ cart, total, onBack, clearCa
             </form>
           </div>
           <div className="bg-white p-8 rounded-lg shadow-md mt-8">
-            <h2 className="text-2xl font-bold mb-6">2. Secure Payment</h2>
-            <p className="text-gray-600 text-center">
-              Payments are securely processed by <strong>Razorpay</strong>. You can pay via UPI, Credit/Debit cards, or NetBanking.
-            </p>
+            <h2 className="text-2xl font-bold mb-6">2. Payment Method</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <button
+                type="button"
+                onClick={() => setPaymentMethod('upi')}
+                className={`p-4 border rounded-lg flex flex-col items-center justify-center transition-colors ${paymentMethod === 'upi' ? 'border-brand-green bg-green-50 ring-2 ring-brand-green' : 'border-gray-200 hover:border-brand-green'}`}
+              >
+                <Wallet className="mb-2 text-brand-green" size={24} />
+                <span className="font-semibold text-gray-900">Pay via UPI</span>
+                <span className="text-xs text-gray-500 text-center mt-1">Razorpay Secure</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setPaymentMethod('cod')}
+                className={`p-4 border rounded-lg flex flex-col items-center justify-center transition-colors ${paymentMethod === 'cod' ? 'border-brand-green bg-green-50 ring-2 ring-brand-green' : 'border-gray-200 hover:border-brand-green'}`}
+              >
+                <Banknote className="mb-2 text-brand-green" size={24} />
+                <span className="font-semibold text-gray-900">Cash on Delivery</span>
+                <span className="text-xs text-gray-500 text-center mt-1">Pay when you receive</span>
+              </button>
+            </div>
           </div>
         </div>
         {/* Right Side: Order Summary */}
@@ -198,7 +231,8 @@ export const Checkout: React.FC<CheckoutProps> = ({ cart, total, onBack, clearCa
             disabled={!isFormValid}
             className="mt-8 w-full bg-brand-green text-white font-bold py-3 px-4 rounded-lg flex items-center justify-center text-lg hover:bg-dark-green transition-colors disabled:bg-gray-400 disabled:cursor-not-allowed"
           >
-            <Wallet size={22} className="mr-2" /> Pay ₹{total} & Place Order
+            {paymentMethod === 'upi' ? <Wallet size={22} className="mr-2" /> : <Banknote size={22} className="mr-2" />}
+            {paymentMethod === 'upi' ? `Pay ₹${total} & Place Order` : 'Place Order (Cash on Delivery)'}
           </button>
         </div>
       </div>
