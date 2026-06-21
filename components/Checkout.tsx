@@ -1,9 +1,8 @@
 
 import React, { useState, useMemo } from 'react';
 import type { CartItem } from '../types';
-import { ChevronLeft, Wallet, Info, LocateFixed } from 'lucide-react';
-import { BUSINESS_PHONE, UPI_ID } from '../constants';
-import { QR_CODE_IMAGE } from '../assets';
+import { ChevronLeft, Wallet, LocateFixed } from 'lucide-react';
+import { BUSINESS_PHONE } from '../constants';
 
 interface CheckoutProps {
   cart: CartItem[];
@@ -19,7 +18,6 @@ export const Checkout: React.FC<CheckoutProps> = ({ cart, total, onBack, clearCa
     address: '',
   });
   const [errors, setErrors] = useState({ name: '', phone: '', address: '' });
-  const [paymentConfirmed, setPaymentConfirmed] = useState(false);
   const [orderPlaced, setOrderPlaced] = useState(false);
   const [isLocating, setIsLocating] = useState(false);
 
@@ -72,9 +70,36 @@ export const Checkout: React.FC<CheckoutProps> = ({ cart, total, onBack, clearCa
   const handlePlaceOrder = () => {
     if (!validate()) return;
 
+    const options = {
+      key: import.meta.env.VITE_RAZORPAY_KEY_ID,
+      amount: total * 100,
+      currency: "INR",
+      name: "London Milk Point",
+      description: "Fresh Dairy Products",
+      image: "/milk.png",
+      handler: function (response: any) {
+        processOrder(response.razorpay_payment_id);
+      },
+      prefill: {
+        name: customerInfo.name,
+        contact: customerInfo.phone,
+      },
+      theme: {
+        color: "#228B22"
+      }
+    };
+    const rzp1 = new (window as any).Razorpay(options);
+    rzp1.on('payment.failed', function (response: any){
+        alert("Payment failed: " + response.error.description);
+    });
+    rzp1.open();
+  };
+
+  const processOrder = (paymentId: string) => {
     const orderId = `LMP-${Date.now()}`;
     let message = `*New Order from London Milk Point Website* 🥛\n\n`;
     message += `*Order ID:* ${orderId}\n\n`;
+    message += `*Payment ID:* ${paymentId}\n\n`;
     message += `*Customer Details:*\n`;
     message += `Name: ${customerInfo.name}\n`;
     message += `Phone: ${customerInfo.phone}\n`;
@@ -84,8 +109,7 @@ export const Checkout: React.FC<CheckoutProps> = ({ cart, total, onBack, clearCa
       message += `- ${item.name} (${item.variant.size}): ${item.quantity} x ₹${item.variant.price} = ₹${item.quantity * item.variant.price}\n`;
     });
     message += `\n*Grand Total: ₹${total}*\n\n`;
-    message += `*Payment Status:* Confirmed by customer.\n`;
-
+    message += `*Payment Status:* Success (Razorpay).\n`;
 
     const phoneNumber = BUSINESS_PHONE.replace(/\D/g, ''); // Remove all non-digits
     const whatsappUrl = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`;
@@ -143,35 +167,10 @@ export const Checkout: React.FC<CheckoutProps> = ({ cart, total, onBack, clearCa
             </form>
           </div>
           <div className="bg-white p-8 rounded-lg shadow-md mt-8">
-            <h2 className="text-2xl font-bold mb-6">2. Payment</h2>
-            <p className="text-gray-600 mb-4 text-center">Please scan the QR code with any UPI app to pay <strong className="text-gray-800">₹{total}</strong>.</p>
-            <div className="flex flex-col items-center">
-              <div className="p-1 rounded-lg inline-block">
-                <img src={QR_CODE_IMAGE} alt="UPI QR Code for Chaplamadugu Pavankumar" className="w-64 h-auto mx-auto rounded-md" />
-              </div>
-              <p className="mt-2 text-lg font-semibold text-gray-800">Chaplamadugu Pavankumar</p>
-              <p className="mt-1 text-sm text-gray-600">UPI ID: {UPI_ID}</p>
-            </div>
-            <div className="mt-6 bg-blue-50 border-l-4 border-blue-400 p-4 rounded-md">
-              <div className="flex">
-                <div className="flex-shrink-0">
-                  <Info className="h-5 w-5 text-blue-400" aria-hidden="true" />
-                </div>
-                <div className="ml-3">
-                  <p className="text-sm text-blue-700">
-                    After payment, please confirm below before placing the order via WhatsApp.
-                  </p>
-                </div>
-              </div>
-            </div>
-            <div className="mt-6 flex items-start">
-              <div className="flex items-center h-5">
-                <input id="payment-confirmation" name="payment-confirmation" type="checkbox" checked={paymentConfirmed} onChange={() => setPaymentConfirmed(!paymentConfirmed)} className="focus:ring-brand-green h-4 w-4 text-brand-green border-gray-300 rounded" />
-              </div>
-              <div className="ml-3 text-sm">
-                <label htmlFor="payment-confirmation" className="font-medium text-gray-700">I have completed the payment of ₹{total}.</label>
-              </div>
-            </div>
+            <h2 className="text-2xl font-bold mb-6">2. Secure Payment</h2>
+            <p className="text-gray-600 text-center">
+              Payments are securely processed by <strong>Razorpay</strong>. You can pay via UPI, Credit/Debit cards, or NetBanking.
+            </p>
           </div>
         </div>
         {/* Right Side: Order Summary */}
@@ -196,10 +195,10 @@ export const Checkout: React.FC<CheckoutProps> = ({ cart, total, onBack, clearCa
           </div>
           <button
             onClick={handlePlaceOrder}
-            disabled={!isFormValid || !paymentConfirmed}
+            disabled={!isFormValid}
             className="mt-8 w-full bg-brand-green text-white font-bold py-3 px-4 rounded-lg flex items-center justify-center text-lg hover:bg-dark-green transition-colors disabled:bg-gray-400 disabled:cursor-not-allowed"
           >
-            <Wallet size={22} className="mr-2" /> Place Order via WhatsApp
+            <Wallet size={22} className="mr-2" /> Pay ₹{total} & Place Order
           </button>
         </div>
       </div>
